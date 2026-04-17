@@ -6,28 +6,40 @@ class TextSwitchStack:
     def INPUT_TYPES(cls):
         inputs = {
             "required": {
-                "auto_comma": ("BOOLEAN", {
-                    "default": True,
-                    "tooltip": "Append an English comma to every enabled part except the last one when needed.",
-                }),
-                "text_count": ([str(i) for i in range(1, MAX_TEXT_SLOTS + 1)], {
-                    "default": "1",
-                    "tooltip": "Number of text slots to show and process.",
-                }),
+                "auto_comma": (
+                    "BOOLEAN",
+                    {
+                        "default": True,
+                        "tooltip": "Append an English comma to every enabled part except the last one when needed.",
+                    },
+                ),
+                "text_count": (
+                    [str(i) for i in range(1, MAX_TEXT_SLOTS + 1)],
+                    {
+                        "default": "1",
+                        "tooltip": "Number of text slots to show and process.",
+                    },
+                ),
             },
             "optional": {},
         }
 
         for i in range(1, MAX_TEXT_SLOTS + 1):
-            inputs["optional"][f"enabled_{i}"] = ("BOOLEAN", {
-                "default": True,
-                "tooltip": f"Include text {i} in the merged output.",
-            })
-            inputs["optional"][f"part_{i}"] = ("STRING", {
-                "default": "",
-                "multiline": True,
-                "tooltip": f"Text part {i}.",
-            })
+            inputs["optional"][f"enabled_{i}"] = (
+                "BOOLEAN",
+                {
+                    "default": True,
+                    "tooltip": f"Include text {i} in the merged output.",
+                },
+            )
+            inputs["optional"][f"part_{i}"] = (
+                "STRING",
+                {
+                    "default": "",
+                    "multiline": True,
+                    "tooltip": f"Text part {i}.",
+                },
+            )
 
         return inputs
 

@@ -1,7 +1,5 @@
-import torch
-
 import comfy.model_management
-
+import torch
 
 MAX_RESOLUTION = 16384
 
@@ -24,16 +22,22 @@ class PresetEmptyLatentImage:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "resolution": (list(RESOLUTION_PRESETS.keys()), {
-                    "default": "1024x1024 (1:1)",
-                    "tooltip": "Preset width and height near the same pixel count as 1024x1024.",
-                }),
-                "batch_size": ("INT", {
-                    "default": 1,
-                    "min": 1,
-                    "max": 4096,
-                    "tooltip": "The number of latent images in the batch.",
-                }),
+                "resolution": (
+                    list(RESOLUTION_PRESETS.keys()),
+                    {
+                        "default": "1024x1024 (1:1)",
+                        "tooltip": "Preset width and height near the same pixel count as 1024x1024.",
+                    },
+                ),
+                "batch_size": (
+                    "INT",
+                    {
+                        "default": 1,
+                        "min": 1,
+                        "max": 4096,
+                        "tooltip": "The number of latent images in the batch.",
+                    },
+                ),
             }
         }
 
