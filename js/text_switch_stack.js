@@ -7,8 +7,13 @@ const findWidget = (node, name) => node.widgets?.find((widget) => widget.name ==
 function selectedCount(node) {
     const widget = node.textSwitchCountWidget ?? findWidget(node, "text_count");
     const count = parseInt(widget?.value ?? 1, 10);
-    if (Number.isNaN(count)) return 1;
-    return Math.max(1, Math.min(MAX_TEXT_SLOTS, count));
+    const normalizedCount = Number.isNaN(count) ? 1 : Math.max(1, Math.min(MAX_TEXT_SLOTS, count));
+
+    if (widget && widget.value !== String(normalizedCount)) {
+        widget.value = String(normalizedCount);
+    }
+
+    return normalizedCount;
 }
 
 function updateSlots(node) {
@@ -70,29 +75,13 @@ function initWidgetCache(node) {
     node.textSwitchWidgetsReady = true;
 }
 
-function installValueWatcher(node, widget) {
-    let widgetValue = widget.value;
-    let descriptor = Object.getOwnPropertyDescriptor(widget, "value");
-    if (!descriptor) {
-        descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(widget), "value");
-    }
-
-    Object.defineProperty(widget, "value", {
-        configurable: true,
-        get() {
-            if (descriptor?.get) return descriptor.get.call(widget);
-            return widgetValue;
-        },
-        set(value) {
-            if (descriptor?.set) {
-                descriptor.set.call(widget, value);
-            } else {
-                widgetValue = value;
-            }
-
-            updateSlots(node);
-        },
-    });
+function installCountCallback(node, widget) {
+    const originalCallback = widget.callback;
+    widget.callback = function () {
+        const result = originalCallback?.apply(this, arguments);
+        requestAnimationFrame(() => updateSlots(node));
+        return result;
+    };
 }
 
 app.registerExtension({
@@ -104,9 +93,9 @@ app.registerExtension({
         initWidgetCache(node);
 
         const countWidget = node.textSwitchCountWidget;
-        if (countWidget && !countWidget.textSwitchWatcherInstalled) {
-            installValueWatcher(node, countWidget);
-            countWidget.textSwitchWatcherInstalled = true;
+        if (countWidget && !countWidget.textSwitchCallbackInstalled) {
+            installCountCallback(node, countWidget);
+            countWidget.textSwitchCallbackInstalled = true;
         }
 
         const originalOnConfigure = node.onConfigure;
